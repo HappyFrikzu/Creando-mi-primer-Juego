@@ -1,26 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GDD Interactivo para Ascensión: La Torre de los 97. Un ARPG de fantasía y escalada.">
+    <meta name="author" content="Player One">
+    <meta property="og:title" content="Ascensión: La Torre de los 97">
+    <meta property="og:description" content="Documento de Diseño de Juego Interactivo.">
+    <meta property="og:type" content="website">
+    
     <title>Ascenders: La Torre de los 97</title>
-    <!-- Fuentes de Google: Cinzel (Fantasía) y Rajdhani (UI Futurista/SAO) -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;700&display=swap"
-        rel="stylesheet">
+    
+    <!-- Icono de Torre (Base64 para no depender de archivos externos) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏰</text></svg>">
 
+    <!-- Fuentes de Google: Cinzel (Fantasía) y Rajdhani (UI Futurista/SAO) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
     <style>
         :root {
-            --bg-top: #1a2a6c;
-            /* Cielo */
-            --bg-mid: #b21f1f;
-            /* Sangre/Combate */
-            --bg-bot: #fdbb2d;
-            /* Tesoro/Final - Opcional, usaremos oscuros para dungeon */
-
+            --bg-top: #1a2a6c;   /* Cielo */
+            --bg-mid: #b21f1f;   /* Sangre/Combate */
+            --bg-bot: #fdbb2d;   /* Tesoro/Final */
+            
             --panel-bg: rgba(20, 20, 30, 0.85);
             --panel-border: rgba(255, 255, 255, 0.1);
-
+            
             --accent-cyan: #00f2ff;
             --accent-gold: #ffd700;
             --accent-danger: #ff2a6d;
@@ -28,6 +35,7 @@
 
             --font-title: 'Cinzel', serif;
             --font-ui: 'Rajdhani', sans-serif;
+            --success: #00ff88;
         }
 
         * {
@@ -39,9 +47,9 @@
             padding: 0;
             font-family: var(--font-ui);
             color: #fff;
-            background-color: #050505;
-            /* Fallback */
+            background-color: #050505; /* Fallback */
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* FONDO DINÁMICO */
@@ -63,6 +71,7 @@
             width: 100%;
             height: 100%;
             z-index: -1;
+            pointer-events: none; /* Permitir clic a través del canvas */
         }
 
         .main-wrapper {
@@ -82,20 +91,20 @@
 
         .game-logo h1 {
             font-family: var(--font-title);
-            font-size: 5rem;
+            font-size: clamp(3rem, 8vw, 5rem); /* Responsive font size */
             margin: 0;
             background: linear-gradient(to bottom, #fff, #999);
-            background-clip: text;
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
+            text-shadow: 0 10px 20px rgba(0,0,0,0.8);
             letter-spacing: 5px;
             text-transform: uppercase;
         }
 
         .game-logo .subtitle {
             font-family: var(--font-ui);
-            font-size: 1.5rem;
+            font-size: clamp(1rem, 4vw, 1.5rem);
             color: var(--accent-cyan);
             letter-spacing: 10px;
             text-transform: uppercase;
@@ -111,9 +120,11 @@
             padding: 40px;
             position: relative;
             /* Efecto corte de esquina (Low Poly style) */
-            clip-path: polygon(20px 0, 100% 0,
-                    100% calc(100% - 20px), calc(100% - 20px) 100%,
-                    0 100%, 0 20px);
+            clip-path: polygon(
+                20px 0, 100% 0, 
+                100% calc(100% - 20px), calc(100% - 20px) 100%, 
+                0 100%, 0 20px
+            );
             backdrop-filter: blur(10px);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
@@ -141,24 +152,21 @@
             font-family: var(--font-title);
             color: var(--accent-gold);
             font-size: 2rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
             padding-bottom: 15px;
             margin-top: 0;
             display: flex;
             align-items: center;
             gap: 15px;
         }
-
+        
         h2::before {
-            content: '◆';
-            /* Diamante */
+            content: '◆'; /* Diamante */
             font-size: 1.2rem;
             color: var(--accent-cyan);
         }
 
-        p,
-        ul,
-        li {
+        p, ul, li {
             font-size: 1.1rem;
             color: #d1d5db;
         }
@@ -171,7 +179,7 @@
         }
 
         .char-card {
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0,0,0,0.6);
             border: 1px solid #444;
             padding: 20px;
             position: relative;
@@ -205,10 +213,10 @@
         .skill-list li {
             font-size: 0.9rem;
             margin-bottom: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
             padding-bottom: 2px;
         }
-
+        
         .key-btn {
             display: inline-block;
             width: 20px;
@@ -228,19 +236,11 @@
         /* CLASE RANKER (Estilo Glitch/Legendario) */
         .ranker-card {
             border: 1px solid var(--accent-danger);
-            background: linear-gradient(45deg, rgba(50, 0, 20, 0.8), rgba(0, 0, 0, 0.8));
+            background: linear-gradient(45deg, rgba(50,0,20,0.8), rgba(0,0,0,0.8));
             box-shadow: 0 0 15px rgba(255, 42, 109, 0.2);
         }
-
-        .ranker-card h3 {
-            color: var(--accent-danger);
-            text-shadow: 2px 2px 0px rgba(255, 0, 0, 0.5);
-        }
-
-        .ranker-card .key-btn {
-            color: var(--accent-danger);
-            border-color: var(--accent-danger);
-        }
+        .ranker-card h3 { color: var(--accent-danger); text-shadow: 2px 2px 0px rgba(255,0,0,0.5); }
+        .ranker-card .key-btn { color: var(--accent-danger); border-color: var(--accent-danger); }
 
         /* SIMULADOR (Panel de Ingeniería) */
         .sim-panel {
@@ -305,18 +305,8 @@
             margin-left: auto;
             text-align: right;
         }
-
-        .result-val {
-            font-size: 2.5rem;
-            color: var(--accent-gold);
-            line-height: 1;
-        }
-
-        .result-label {
-            font-size: 0.8rem;
-            color: #888;
-            text-transform: uppercase;
-        }
+        .result-val { font-size: 2.5rem; color: var(--accent-gold); line-height: 1; }
+        .result-label { font-size: 0.8rem; color: #888; text-transform: uppercase; }
 
         /* INVENTARIO / LOOT GRID */
         .loot-container {
@@ -324,7 +314,7 @@
             flex-wrap: wrap;
             gap: 15px;
         }
-
+        
         .loot-slot {
             width: 100px;
             height: 100px;
@@ -338,72 +328,28 @@
             transition: transform 0.2s;
             cursor: help;
         }
-
-        .loot-slot:hover {
-            transform: scale(1.1);
-            z-index: 10;
-        }
-
-        .loot-rarity {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-bottom: 5px;
-            box-shadow: 0 0 5px currentColor;
-        }
-
-        .loot-name {
-            font-size: 0.7rem;
-            text-align: center;
-            color: #ccc;
-            padding: 0 5px;
-        }
+        
+        .loot-slot:hover { transform: scale(1.1); z-index: 10; }
+        
+        .loot-rarity { width: 10px; height: 10px; border-radius: 50%; margin-bottom: 5px; box-shadow: 0 0 5px currentColor; }
+        .loot-name { font-size: 0.7rem; text-align: center; color: #ccc; padding: 0 5px; }
 
         /* Colores Rareza */
-        .r-common {
-            border-color: #999;
-            color: #999;
-        }
+        .r-common { border-color: #999; color: #999; }
+        .r-magic { border-color: #007bff; color: #007bff; }
+        .r-rare { border-color: #ffcc00; color: #ffcc00; }
+        .r-epic { border-color: #bd00ff; color: #bd00ff; }
+        .r-legend { border-color: #ff8000; color: #ff8000; }
+        .r-secret { border-color: var(--accent-danger); color: var(--accent-danger); animation: border-pulse 2s infinite; }
 
-        .r-magic {
-            border-color: #007bff;
-            color: #007bff;
-        }
-
-        .r-rare {
-            border-color: #ffcc00;
-            color: #ffcc00;
-        }
-
-        .r-epic {
-            border-color: #bd00ff;
-            color: #bd00ff;
-        }
-
-        .r-legend {
-            border-color: #ff8000;
-            color: #ff8000;
-        }
-
-        .r-secret {
-            border-color: var(--accent-danger);
-            color: var(--accent-danger);
-            animation: border-pulse 2s infinite;
-        }
-
-        @keyframes border-pulse {
-            50% {
-                box-shadow: 0 0 15px var(--accent-danger);
-            }
-        }
+        @keyframes border-pulse { 50% { box-shadow: 0 0 15px var(--accent-danger); } }
 
         /* BIOMAS (Mapa de Pisos) */
         .tower-map {
             display: flex;
-            flex-direction: column-reverse;
-            /* Piso 1 abajo, 97 arriba */
+            flex-direction: column-reverse; /* Piso 1 abajo, 97 arriba */
             gap: 5px;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(0,0,0,0.3);
             padding: 20px;
             border: 1px solid #333;
         }
@@ -411,7 +357,7 @@
         .floor-segment {
             padding: 15px;
             border-left: 3px solid #555;
-            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent);
+            background: linear-gradient(90deg, rgba(255,255,255,0.05), transparent);
             transition: all 0.3s;
             display: flex;
             justify-content: space-between;
@@ -421,17 +367,11 @@
         .floor-segment:hover {
             border-left-color: var(--accent-cyan);
             background: linear-gradient(90deg, rgba(0, 242, 255, 0.1), transparent);
-            padding-left: 25px;
-            /* Efecto slide */
+            padding-left: 25px; /* Efecto slide */
         }
 
-        .floor-boss {
-            border-left-color: var(--accent-danger);
-        }
-
-        .floor-save {
-            border-left-color: var(--success);
-        }
+        .floor-boss { border-left-color: var(--accent-danger); }
+        .floor-save { border-left-color: var(--success); }
 
         /* BOSS ALERT */
         .boss-modal {
@@ -440,12 +380,10 @@
             position: relative;
             overflow: hidden;
         }
-
         .boss-modal::after {
             content: 'BOSS WARNING';
             position: absolute;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%) rotate(-15deg);
             font-size: 5rem;
             color: var(--accent-danger);
@@ -456,20 +394,11 @@
         }
 
         /* Barra Durabilidad */
-        .dura-bar {
-            height: 6px;
-            background: #333;
-            margin-top: 5px;
-            border-radius: 2px;
-            overflow: hidden;
-        }
+        .dura-bar { height: 6px; background: #333; margin-top: 5px; border-radius: 2px; overflow: hidden; }
+        .dura-fill { height: 100%; }
 
-        .dura-fill {
-            height: 100%;
-        }
     </style>
 </head>
-
 <body>
 
     <!-- Fondo del Mundo -->
@@ -477,7 +406,7 @@
     <canvas id="bgCanvas"></canvas>
 
     <div class="main-wrapper">
-
+        
         <!-- HEADER -->
         <div class="game-logo">
             <h1>Ascensión</h1>
@@ -579,18 +508,14 @@
                 <div style="flex: 1; min-width: 300px;">
                     <h3 style="font-size: 1.2rem; color: #888;">Atributos Base</h3>
                     <ul style="list-style: none; padding: 0;">
-                        <li style="margin-bottom: 10px;"><strong style="color: var(--accent-danger);">STR</strong> (Daño
-                            Físico / Carga)</li>
-                        <li style="margin-bottom: 10px;"><strong style="color: var(--success);">AGI</strong> (Velocidad
-                            / Evasión)</li>
-                        <li style="margin-bottom: 10px;"><strong style="color: var(--accent-cyan);">INT</strong> (Daño
-                            Mágico / CD)</li>
+                        <li style="margin-bottom: 10px;"><strong style="color: var(--accent-danger);">STR</strong> (Daño Físico / Carga)</li>
+                        <li style="margin-bottom: 10px;"><strong style="color: var(--success);">AGI</strong> (Velocidad / Evasión)</li>
+                        <li style="margin-bottom: 10px;"><strong style="color: var(--accent-cyan);">INT</strong> (Daño Mágico / CD)</li>
                         <li style="margin-bottom: 10px;"><strong style="color: #fff;">VIT</strong> (Vida / Regen)</li>
-                        <li style="margin-bottom: 10px;"><strong style="color: var(--accent-gold);">LUK</strong>
-                            (Critico / Drop Rate)</li>
+                        <li style="margin-bottom: 10px;"><strong style="color: var(--accent-gold);">LUK</strong> (Critico / Drop Rate)</li>
                     </ul>
                 </div>
-
+                
                 <!-- Simulator -->
                 <div style="flex: 2; min-width: 300px;">
                     <h3 style="font-size: 1.2rem; color: #888;">Simulación de Daño</h3>
@@ -604,12 +529,11 @@
                             <input type="number" id="defInput" value="100">
                         </div>
                         <button class="calc-btn" onclick="calculateDamage()">CALCULAR</button>
-
+                        
                         <div class="result-box">
                             <div class="result-label">Daño Real</div>
                             <div class="result-val" id="resultOutput">125</div>
-                            <div class="result-label" style="color: var(--accent-cyan);">Reducción: <span
-                                    id="mitigationOutput">50%</span></div>
+                            <div class="result-label" style="color: var(--accent-cyan);">Reducción: <span id="mitigationOutput">50%</span></div>
                         </div>
                     </div>
                 </div>
@@ -620,57 +544,43 @@
         <div class="hud-panel">
             <h2>Inventario & Forja</h2>
             <p>Sistema de Loot RNG + Mecánica de Desgaste</p>
-
+            
             <div class="loot-container">
                 <!-- Items visuales -->
                 <div class="loot-slot r-common">
                     <div class="loot-rarity" style="background: #999;"></div>
                     <span class="loot-name">Común</span>
-                    <div style="width: 80%;" class="dura-bar">
-                        <div class="dura-fill" style="background:#999; width: 10%"></div>
-                    </div>
+                    <div style="width: 80%;" class="dura-bar"><div class="dura-fill" style="background:#999; width: 10%"></div></div>
                 </div>
                 <div class="loot-slot r-magic">
                     <div class="loot-rarity" style="background: #007bff;"></div>
                     <span class="loot-name">Mágico</span>
-                    <div style="width: 80%;" class="dura-bar">
-                        <div class="dura-fill" style="background:#007bff; width: 25%"></div>
-                    </div>
+                    <div style="width: 80%;" class="dura-bar"><div class="dura-fill" style="background:#007bff; width: 25%"></div></div>
                 </div>
                 <div class="loot-slot r-rare">
                     <div class="loot-rarity" style="background: #ffcc00;"></div>
                     <span class="loot-name">Raro</span>
-                    <div style="width: 80%;" class="dura-bar">
-                        <div class="dura-fill" style="background:#ffcc00; width: 40%"></div>
-                    </div>
+                    <div style="width: 80%;" class="dura-bar"><div class="dura-fill" style="background:#ffcc00; width: 40%"></div></div>
                 </div>
                 <div class="loot-slot r-epic">
                     <div class="loot-rarity" style="background: #bd00ff;"></div>
                     <span class="loot-name">Épico</span>
-                    <div style="width: 80%;" class="dura-bar">
-                        <div class="dura-fill" style="background:#bd00ff; width: 60%"></div>
-                    </div>
+                    <div style="width: 80%;" class="dura-bar"><div class="dura-fill" style="background:#bd00ff; width: 60%"></div></div>
                 </div>
                 <div class="loot-slot r-legend">
                     <div class="loot-rarity" style="background: #ff8000;"></div>
                     <span class="loot-name">Leyenda</span>
-                    <div style="width: 80%;" class="dura-bar">
-                        <div class="dura-fill" style="background:#ff8000; width: 85%"></div>
-                    </div>
+                    <div style="width: 80%;" class="dura-bar"><div class="dura-fill" style="background:#ff8000; width: 85%"></div></div>
                 </div>
                 <div class="loot-slot r-secret">
                     <div class="loot-rarity" style="background: #ff2a6d;"></div>
                     <span class="loot-name">GLITCH</span>
-                    <div style="width: 80%;" class="dura-bar">
-                        <div class="dura-fill" style="background:#ff2a6d; width: 100%"></div>
-                    </div>
+                    <div style="width: 80%;" class="dura-bar"><div class="dura-fill" style="background:#ff2a6d; width: 100%"></div></div>
                 </div>
             </div>
-
-            <div
-                style="margin-top: 20px; background: rgba(255,165,0,0.1); border-left: 3px solid orange; padding: 10px;">
-                <strong>🔧 REPARACIÓN:</strong> Requiere <span style="color: orange;">Oro</span> + <span
-                    style="color: #ccc;">Partes de Monstruo</span> del nivel correspondiente.
+            
+            <div style="margin-top: 20px; background: rgba(255,165,0,0.1); border-left: 3px solid orange; padding: 10px;">
+                <strong>🔧 REPARACIÓN:</strong> Requiere <span style="color: orange;">Oro</span> + <span style="color: #ccc;">Partes de Monstruo</span> del nivel correspondiente.
             </div>
         </div>
 
@@ -715,7 +625,7 @@
                     <span style="font-size: 0.8rem; color: #888;">Golems / Insectos</span>
                 </div>
             </div>
-
+            
             <div style="margin-top: 20px; text-align: center; color: var(--accent-purple);">
                 ☠️ <strong>MUERTE:</strong> Si mueres, regresas al último CHECKPOINT. Pierdes 10% XP y 15% Durabilidad.
             </div>
@@ -726,7 +636,7 @@
     <script>
         // --- LOGICA DE FONDO Y SCROLL ---
         const worldContainer = document.getElementById('world-container');
-
+        
         window.addEventListener('scroll', () => {
             const scrollTop = window.scrollY;
             const docHeight = document.body.scrollHeight - window.innerHeight;
@@ -735,15 +645,15 @@
             // Cambiar color de fondo según profundidad
             // Top: Azul Oscuro -> Mid: Purpura -> Bot: Negro/Rojo
             // Simplificado: Oscurecer a medida que bajamos
-
+            
             const r = Math.max(0, 20 - (scrollPercent * 20)); // Azul se va
             const g = Math.max(0, 30 - (scrollPercent * 30));
             const b = Math.max(0, 60 - (scrollPercent * 40));
-
+            
             // Más abajo, más rojo/oscuro (Dungeon)
             const dungeonR = scrollPercent * 40;
             const dungeonB = scrollPercent * 10;
-
+            
             worldContainer.style.background = `linear-gradient(180deg, 
                 rgb(${r}, ${g}, ${b + 40}) 0%, 
                 rgb(${dungeonR}, 0, ${dungeonB}) 100%)`;
@@ -777,24 +687,24 @@
                 this.opacity = Math.random() * 0.3 + 0.05;
                 this.color = Math.random() > 0.5 ? '200, 200, 255' : '0, 242, 255'; // Tonos frios
             }
-
+            
             update() {
                 this.y -= this.speedY; // Suben (Ascensión)
                 this.x += this.speedX;
                 this.rotation += this.rotationSpeed;
-
+                
                 if (this.y < -50) {
                     this.y = canvas.height + 50;
                     this.x = Math.random() * canvas.width;
                 }
             }
-
+            
             draw() {
                 ctx.save();
                 ctx.translate(this.x, this.y);
                 ctx.rotate(this.rotation * Math.PI / 180);
                 ctx.fillStyle = `rgba(${this.color}, ${this.opacity})`;
-
+                
                 ctx.beginPath();
                 // Dibujar polígono regular
                 for (let i = 0; i < this.sides; i++) {
@@ -811,7 +721,7 @@
 
         function init() {
             particlesArray = [];
-            const count = 60;
+            const count = 60; 
             for (let i = 0; i < count; i++) {
                 particlesArray.push(new PolyParticle());
             }
@@ -842,7 +752,7 @@
             // Animación de números
             document.getElementById('resultOutput').innerText = finalDamage;
             document.getElementById('mitigationOutput').innerText = mitigationPercent + "%";
-
+            
             // Efecto visual en el resultado
             const resBox = document.querySelector('.result-val');
             resBox.style.transform = "scale(1.2)";
@@ -850,5 +760,4 @@
         }
     </script>
 </body>
-
 </html>
