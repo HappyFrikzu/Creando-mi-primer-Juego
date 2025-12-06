@@ -5,8 +5,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="GDD Interactivo para Ascensión: La Torre de los 97. Un ARPG de fantasía y escalada.">
+    <meta name="author" content="Player One">
+    <meta property="og:title" content="Ascensión: La Torre de los 97">
+    <meta property="og:description" content="Documento de Diseño de Juego Interactivo.">
+    <meta property="og:type" content="website">
+
     <title>Ascenders: La Torre de los 97</title>
+
+    <!-- Icono de Torre (Base64 para no depender de archivos externos) -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏰</text></svg>">
+
     <!-- Fuentes de Google: Cinzel (Fantasía) y Rajdhani (UI Futurista/SAO) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;700&display=swap"
         rel="stylesheet">
 
@@ -17,7 +31,7 @@
             --bg-mid: #b21f1f;
             /* Sangre/Combate */
             --bg-bot: #fdbb2d;
-            /* Tesoro/Final - Opcional, usaremos oscuros para dungeon */
+            /* Tesoro/Final */
 
             --panel-bg: rgba(20, 20, 30, 0.85);
             --panel-border: rgba(255, 255, 255, 0.1);
@@ -29,6 +43,7 @@
 
             --font-title: 'Cinzel', serif;
             --font-ui: 'Rajdhani', sans-serif;
+            --success: #00ff88;
         }
 
         * {
@@ -43,6 +58,7 @@
             background-color: #050505;
             /* Fallback */
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* FONDO DINÁMICO */
@@ -64,6 +80,8 @@
             width: 100%;
             height: 100%;
             z-index: -1;
+            pointer-events: none;
+            /* Permitir clic a través del canvas */
         }
 
         .main-wrapper {
@@ -83,11 +101,12 @@
 
         .game-logo h1 {
             font-family: var(--font-title);
-            font-size: 5rem;
+            font-size: clamp(3rem, 8vw, 5rem);
+            /* Responsive font size */
             margin: 0;
             background: linear-gradient(to bottom, #fff, #999);
-            background-clip: text;
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
             letter-spacing: 5px;
@@ -96,7 +115,7 @@
 
         .game-logo .subtitle {
             font-family: var(--font-ui);
-            font-size: 1.5rem;
+            font-size: clamp(1rem, 4vw, 1.5rem);
             color: var(--accent-cyan);
             letter-spacing: 10px;
             text-transform: uppercase;
